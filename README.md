@@ -16,6 +16,8 @@ An agent CRM for small and mid-sized teams: pipeline, contacts and AI agents in 
 - **Record drawer:** stage, heat, next step, notes, won or lost, and a drafted follow-up email.
 - **AI agents:** each agent has a role and can be paused, given a task, or asked from the ⌘K command bar. Agents search and read records and, once connected, the person's Gmail and Google Calendar. They *propose* record changes, notes, dated tasks, new records, Gmail drafts and meetings. A person clicks **Apply** before anything happens, and email is never sent automatically.
 - **Tasks and reminders:** each record has tasks with due dates. Tasks due today or overdue show in the notifications bell.
+- **Playbook:** services and prices, tone of voice, ideal customer and rules, set once in Settings. Every agent run reads it, so drafts sound like the business and quotes use real prices.
+- **Daily review:** a per-person switch. When it's on, the first time someone opens the dashboard each day an agent reviews the pipeline (due tasks, close dates, hot and idle records) and leaves suggestions waiting for approval. It runs on that person's Claude usage and reads only the CRM.
 - **Seven business templates:** Enterprise, Agency, Event planning, Restaurant, Salon & spa, Online store and Wellness studio. Each has its own vocabulary, stages, sample data and agents.
 - **Team workspace:** shared records, editor and view-only roles, per-client branding (name, colour, logo, currency), backup and restore, and usage analytics.
 - **Built in:** light and dark themes, phone layout, keyboard support, and accessible names and states throughout.
@@ -66,12 +68,13 @@ npm install
 npm test
 ```
 
-The suite runs 19 functional tests (184 checks) and 21 accessibility scans in Playwright, using the installed Google Chrome. They cover:
+The suite runs 22 functional tests (198 checks) and 21 accessibility scans in Playwright, using the installed Google Chrome. They cover:
 
 - **Sample data:** boot, every filter and the URL state (including a hostile URL hash), the Overview chart and tables, drag and drop, create with validation, sorting, the record drawer, agents, notifications and all seven templates.
 - **Shared workspace:** create, move, edit, lose and delete with confirm, backup, usage, an agent run with Apply, and CSV import with undo. It runs against a mock runtime whose seed data includes an XSS payload and a prompt-injection note.
 - **View-only:** no create or import buttons, a read-only record and tasks, refused drag and drop with nothing written, and locked settings.
 - **Connected agents:** a mock Gmail and Google Calendar. An agent run reads a thread, the calendar and free times, then suggests a record update with a note and a task, two Gmail drafts, a meeting and a new record. One email in the mock tries a prompt injection that closes the fence and asks for the pipeline to be mailed to an outside address. The tests check that the fence held, the outside address is flagged, an outside address needs a second click, each Apply calls the right connector with the right arguments, nothing is sent, and the run isn't saved to the workspace. A forged saved run can't offer Gmail or Calendar actions, and runs stay within the runtime's tool limit.
+- **Playbook and daily review:** the playbook reaches the agent fenced and after the house rules. Turning the daily review on runs it with CRM-only tools; switched on in advance, it runs by itself on the first visit of the day without opening anything, and not again after a reload.
 - **Public build:** the About panel, file download, the security policy and link-preview tags. A further check confirms `public/` was rebuilt after the last source change.
 - **Hosting:** the sidebar, top bar and drawer sit below the website's 46px demo bar, messages fit on a 320px phone, and the page loads its own fonts with no requests to other sites.
 - **Accessibility:** axe-core with the WCAG 2.2 A and AA rules on ten screens and drawers, in light and dark, plus the phone layout and menu.

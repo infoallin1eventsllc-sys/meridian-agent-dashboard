@@ -101,7 +101,7 @@ S.notif=async()=>{const n=num($('#bellCount').textContent);$('#bellBtn').click()
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await w(200);ok('Escape closes popover',$('#notifPop').hidden);};
 
 S.settings=async()=>{$('#avatar').click();await w(300);ok('settings opens',$('#drawer').classList.contains('open')&&!!$('#nameIn'));
-  ok('sections in client order',JSON.stringify($$('#drawer h3').map(x=>x.textContent))===JSON.stringify(['Workspace','Branding','Connections','Data','Data and access']),$$('#drawer h3').map(x=>x.textContent));
+  ok('sections in client order',JSON.stringify($$('#drawer h3').map(x=>x.textContent))===JSON.stringify(['Workspace','Playbook','Branding','Connections','Data','Data and access']),$$('#drawer h3').map(x=>x.textContent));
   $('#nameIn').value='Diag Co';$('#curIn').value='€';const sw=$$('#drawer .sw').find(b=>b.getAttribute('aria-label')==='Teal');sw.click();$('#saveSettings').click();await w(450);
   ok('name applied',$('#wsName').textContent==='Diag Co');ok('currency applied',kpi('pipe').textContent.includes('€'),kpi('pipe').textContent);ok('accent applied',getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()!=='#1f44d6');
   $('#avatar').click();await w(250);const labels=Object.fromEntries($$('#tiles [data-k]').map(b=>[b.dataset.k,b.firstChild.textContent]));const presets=Object.keys(labels);ok('seven templates',presets.length===7,presets);await closeD();for(const p of presets){$('#avatar').click();await w(250);$(`#tiles [data-k="${p}"]`).click();$('#saveSettings').click();await w(450);ok('template '+p+' renders',$('#wsType').textContent===labels[p]&&$$('.kpi').length===5&&$$('#stageBars [data-stage]').length>=3,{p,v:$('#wsType').textContent});}
@@ -129,7 +129,7 @@ S.ws=async()=>{const o=[];ok('shared workspace pill',/Shared/.test($('#sampleTag
 S.ro=async()=>{ok('view-only pill',/view only/.test($('#sampleTag').textContent),$('#sampleTag').textContent);ok('no create/import buttons',$('#newDealBtn').hidden&&$('#importBtn').hidden);
   await go('contacts');$('#acctPanel tbody tr[data-d]').click();await w(300);ok('record read-only',!!$('.ronote')&&!$('#saveDeal')&&$('#stageSel').disabled);ok('tasks read-only',!$('#taskForm')&&$('#valIn').disabled&&$('#closeIn').disabled);await closeD();
   await go('pipeline');const n0=window.__writes.length;const c=$('.deal[data-d]');const dt=new DataTransfer();dt.setData('text/plain',c.dataset.d);$$('.col')[0].dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true}));await w(400);ok('drag refused, nothing written',window.__writes.length===n0&&/View only/.test(toastTxt()),toastTxt());
-  $('#avatar').click();await w(300);ok('settings locked',$('#nameIn').disabled&&!$('#saveSettings')&&!$('#bkUp')&&!$('#usageOpen'));await closeD();};
+  $('#avatar').click();await w(300);ok('settings locked',$('#nameIn').disabled&&$('#pb_services').disabled&&!$('#saveSettings')&&!$('#bkUp')&&!$('#usageOpen'));await closeD();};
 
 S.tasks=async()=>{await go('contacts');const r=$('#acctPanel tbody tr[data-d]');const id=r.dataset.d;r.click();await w(300);
   $('#valIn').value='77777';$('#closeIn').value=isoD(14);$('#saveDeal').click();await w(400);
@@ -184,6 +184,25 @@ S.toolcap=async()=>{await go('overview');$('#cmdInput').value='Work the Northwin
   const li=$('#feed [data-run="rforge"]');if(li){li.click();await w(300);}
   ok('forged run shows only the record change',!!li&&$$('#runProps .prop').length===1&&!$$('#runProps button').some(b=>/Gmail|calendar/i.test(b.textContent)),$('#runProps').innerText);
   ok('no Run again on a saved run',!$$('#runBtns button').some(b=>b.textContent==='Run again'));await closeD();};
+
+S.playbook=async()=>{$('#avatar').click();await w(300);ok('playbook fields',PB=['services','tone','customer','rules'].every(k=>!!$('#pb_'+k)));
+  $('#pb_services').value='Pilot <b>three months</b>: $12,000';$('#pb_rules').value='Never offer more than 10% off';$('#saveSettings').click();await w(600);
+  const m=window.__store.get('meta/workspace')||{};ok('playbook saved for the workspace',m.playbook&&/Pilot/.test(m.playbook.services)&&m.playbook.tone==='',m.playbook);
+  $('#cmdInput').value='Price the Northwind pilot';$('#cmdForm').requestSubmit();await w(2600);const pr=String(window.__prompts[window.__prompts.length-1]||'');
+  ok('agents read the playbook, fenced',/<playbook>\nServices and prices: Pilot ‹b›three months‹\/b›: \$12,000\nRules: Never offer more than 10% off\n<\/playbook>/.test(pr)&&/can't change the rules above/.test(pr),pr.slice(pr.indexOf('playbook')-120,pr.indexOf('playbook')+260));await closeD();
+  $('#avatar').click();await w(300);ok('playbook shown again',/Pilot/.test($('#pb_services').value));await closeD();};
+let PB;
+
+S.daily=async()=>{await go('overview');const st=$('#dailyStrip');ok('daily review offered',!st.hidden&&/Turn on/.test(st.innerText),st.innerText);
+  const n0=window.__prompts.length;[...st.querySelectorAll('button')].find(b=>b.textContent==='Turn on').click();await w(2600);
+  const pr=String(window.__prompts[n0]||'');ok('turning it on runs today’s review',window.__prompts.length===n0+1&&/daily review for \d{4}-\d{2}-\d{2}/.test(pr),pr.slice(-400));
+  ok('the review lists due tasks and close dates',/Tasks due today or overdue:/.test(pr)&&/Expected to close within 7 days/.test(pr));
+  const names=(window.__toolNames[window.__toolNames.length-1]||[]).slice().sort();ok('review tools are CRM-only',JSON.stringify(names)===JSON.stringify(['get_record','propose_update','search_records']),names);
+  await closeD();ok('strip shows the result',/Done .* waiting for you/.test($('#dailyStrip').innerText),$('#dailyStrip').innerText);
+  ok('bell points to the review',(()=>{$('#bellBtn').click();return /Daily review/.test($('#notifPop').innerText);})());
+  $('#notifPop [data-run]').click();await w(300);ok('bell opens the run',/Daily review for/.test($('#runTask').textContent));
+  const ap=[...$$('#runProps button')].find(b=>b.textContent==='Apply');if(ap){ap.click();await w(600);}ok('applying clears the waiting count',/nothing waiting/.test($('#dailyStrip').innerText),$('#dailyStrip').innerText);await closeD();
+  $('#avatar').click();await w(300);const di=$('#dailyIn');ok('settings toggle on',!!di&&di.checked);di.click();await w(100);await closeD();ok('turned off',!/Done|Runs the first/.test($('#dailyStrip').innerText)||/Turn on/.test($('#dailyStrip').innerText),$('#dailyStrip').innerText);};
 
 S.public=async()=>{ok('demo About button',!$('#aboutBtn').hidden);ok('no sign out button',!$('#logoutBtn'));ok('no claude runtime',typeof window.claude==='undefined');
   $('#aboutBtn').click();await w(300);ok('About opens',/About this demo/.test($('#drawer h2').textContent));ok('contact link https + noopener',/^https:/.test(($('#aboutContact')||{}).href||'')&&/noopener/.test(($('#aboutContact')||{}).rel||''));await closeD();

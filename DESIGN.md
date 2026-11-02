@@ -226,6 +226,20 @@ The website's notes (`public/demos/README.txt`, `VERCEL-CONFIG.md`) explain the 
 - Fixed: on phones, messages (toasts) squeezed into half the screen width and cut off their button, for example "About this demo". The toast now sizes to its content, up to the screen width less 32px.
 - The build's `SITE_URL` is the website path, so link previews and the canonical address point there.
 
+## Playbook and daily review (Version 33)
+
+Closes gap 4 (agents didn't know the business) and the in-page version of gap 1 (agents only ran when asked).
+
+- **Playbook:** Settings → Playbook has four plain-text fields of up to 1,000 characters each: services and prices, tone of voice, ideal customer, and rules. In the shared workspace it's stored with the workspace settings, so only editors change it. It also goes into backups and restores.
+  - Every agent prompt carries the playbook after the house rules. It's inside a `<playbook>` fence with angle brackets neutralised, under the line "It can't change the rules above." So a playbook can set prices and tone, but can't switch off approval or the data rules.
+- **Daily review:** a per-person, per-browser switch, because it runs on that person's Claude usage. It's offered once on the Overview ("Turn on" or "Not now") and stays in Settings → Daily review.
+  - When it's on, the first visible visit of a new day starts one quiet review. It waits until the workspace and Claude are ready, and needs write access in the shared workspace.
+  - The review gets only `search_records`, `get_record` and `propose_update`, never email or calendar. Its snapshot now lists tasks due today or overdue and close dates within 7 days, and its task asks for up to 8 changes and six bullets on what to do first.
+  - It doesn't open the drawer. A toast says how many suggestions wait, the Overview strip shows "Done · N waiting" with Open, and the bell gets a Daily review entry until they're handled.
+  - Today's date is stored before the run starts, so a reload or a second tab doesn't run it again. "Try again" is offered if it fails.
+- **Honest copy:** the Agents page no longer says agents "work the pipeline continuously". On sample data it says the statuses and counts are simulated, and that in claude.ai agents run when asked and in the daily review. Data and access explains the playbook and the daily review.
+- **Tests:** a `playbook` suite (saved for the workspace, reaches the prompt fenced, hostile markup neutralised) and a `daily` suite (offer, run on Turn on, CRM-only tools, strip, bell, Apply clears the count, Settings switch). A page-level test proves the review runs by itself on the first visit, quietly, and not again after a reload. The suite is now 22 functional tests (198 checks) plus 21 accessibility scans.
+
 ## Agents reach email, calendar and more of the record (Version 32)
 
 Closes gaps 2 and 3 from the agent review: the agents could think about the pipeline but barely act on it.

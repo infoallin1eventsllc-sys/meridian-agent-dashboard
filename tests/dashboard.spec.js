@@ -44,7 +44,7 @@ async function open(page, target, query = '') {
 
 const PLAN = [
   { target: 'sample', suites: ['boot', 'filters', 'overview', 'pipeline', 'accounts', 'record', 'tasks', 'agents', 'notif', 'settings'] },
-  { target: 'shared', query: '?seed=1', suites: ['ws'] },
+  { target: 'shared', query: '?seed=1', suites: ['ws', 'playbook', 'daily'] },
   { target: 'viewonly', query: '?seed=1&ro=1&admin=0', suites: ['ro'] },
   { target: 'connected', query: '?seed=1&mcp=1&maxtools=12', suites: ['agentsx'] },
   { target: 'connected', query: '?seed=1&mcp=1', suites: ['toolcap'] },
@@ -65,6 +65,29 @@ for (const { target, query, suites } of PLAN) {
     }
   });
 }
+
+// switched on, the daily review runs by itself on the first visit of the day, quietly, and not again on a reload
+test('daily review runs once a day', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('prism.dailyOn.ws', '1'); } catch (e) {} });
+  await open(page, 'shared', '?seed=1');
+  await page.waitForFunction(() => window.__prompts.length > 0, null, { timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const first = await page.evaluate(() => ({
+    prompts: window.__prompts.length, daily: /daily review for/.test(String(window.__prompts[0])),
+    drawerOpen: document.getElementById('drawer').classList.contains('open'), toast: document.getElementById('toast').textContent,
+    strip: document.getElementById('dailyStrip').innerText }));
+  expect(first.prompts).toBe(1);
+  expect(first.daily).toBe(true);
+  expect(first.drawerOpen).toBe(false);
+  expect(first.toast).toMatch(/Daily review ready/);
+  expect(first.strip).toMatch(/Done/);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelectorAll('.kpi').length === 5);
+  await page.waitForTimeout(4500);
+  const again = await page.evaluate(() => ({ prompts: window.__prompts.length, strip: document.getElementById('dailyStrip').innerText }));
+  expect(again.prompts).toBe(0);
+  expect(again.strip).toMatch(/Ran earlier today/);
+});
 
 // meridianinterface.com stamps a fixed 46px bar on its hosted demos and sets --meridian-bar.
 test('layout sits below the website bar', async ({ page }) => {
