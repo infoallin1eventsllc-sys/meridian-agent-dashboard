@@ -1,5 +1,7 @@
 # Meridian Agent Dashboard
 
+[![Tests](https://github.com/infoallin1eventsllc-sys/meridian-agent-dashboard/actions/workflows/test.yml/badge.svg)](https://github.com/infoallin1eventsllc-sys/meridian-agent-dashboard/actions/workflows/test.yml)
+
 An agent CRM for small and mid-sized teams: pipeline, contacts and AI agents in one calm, "quiet glass" dashboard. It runs as a [claude.ai artifact](https://claude.ai) with a shared team workspace and real agent runs. A public portfolio build runs on sample data.
 
 ![The Overview: KPIs, revenue chart, stage bars and agent activity](public/og-image.png)
@@ -67,7 +69,7 @@ The suite runs 147 checks in 13 Playwright tests, using the installed Google Chr
 - **View-only:** no create or import buttons, a read-only record, refused drag and drop with nothing written, and locked settings.
 - **Public build:** the About panel, file download, the security policy and link-preview tags. A further check confirms `public/` was rebuilt after the last source change.
 
-Pages are served from memory, and fonts are stubbed, so the tests need no network and no server.
+Pages are served from memory, and fonts are stubbed, so the tests need no network and no server. GitHub Actions runs them on every push and pull request.
 
 ## Building and deploying
 
@@ -82,7 +84,7 @@ Edit `SITE_URL`, `CONTACT_URL` and `VIDEO_URL` at the top of `tools/build_public
 
 - Split the source into modules with a small esbuild step that still outputs the single artifact file.
 - A standalone back end (Supabase with Postgres, auth and row-level security) so the full version runs outside claude.ai.
-- Run the test suite on every push with a GitHub Action, and publish Lighthouse and accessibility scores.
+- Publish Lighthouse and accessibility scores.
 
 ---
 
