@@ -20,35 +20,52 @@ const ORIGIN = 'http://dashboard.test';
 // The page skeleton claude.ai wraps around an artifact's source.
 const artifactPage = () =>
   '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' +
-  SOURCE + '</body></html>';
+  SOURCE +
+  '</body></html>';
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.png': 'image/png',
+  '.json': 'application/json',
+  '.woff2': 'font/woff2'
+};
 
 async function open(page, target, query = '') {
-  await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.googleapis.com/**', r =>
+    r.fulfill({ status: 200, contentType: 'text/css', body: '' })
+  );
   await page.route('https://fonts.gstatic.com/**', r => r.abort());
   await page.route(ORIGIN + '/**', route => {
     const p = new URL(route.request().url()).pathname;
     if (target !== 'public') return route.fulfill({ contentType: TYPES['.html'], body: artifactPage() });
     const file = path.join(ROOT, 'public', p === '/' ? 'index.html' : path.normalize(p).replace(/^[/\\]+/, ''));
-    if (!file.startsWith(path.join(ROOT, 'public')) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
-    route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+    if (!file.startsWith(path.join(ROOT, 'public')) || !fs.existsSync(file))
+      return route.fulfill({ status: 404, body: '' });
+    route.fulfill({
+      contentType: TYPES[path.extname(file)] || 'application/octet-stream',
+      body: fs.readFileSync(file)
+    });
   });
   if (['shared', 'viewonly', 'connected'].includes(target)) await page.addInitScript(MOCK_RUNTIME);
   await page.addInitScript(SUITES);
   await page.goto(ORIGIN + '/' + query);
-  await page.waitForFunction(() =>
-    document.querySelectorAll('.kpi').length === 5 && !document.getElementById('main').classList.contains('loading'));
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('.kpi').length === 5 && !document.getElementById('main').classList.contains('loading')
+  );
   await page.waitForTimeout(400);
 }
 
 const PLAN = [
-  { target: 'sample', suites: ['boot', 'filters', 'overview', 'pipeline', 'accounts', 'record', 'tasks', 'agents', 'notif', 'settings'] },
+  {
+    target: 'sample',
+    suites: ['boot', 'filters', 'overview', 'pipeline', 'accounts', 'record', 'tasks', 'agents', 'notif', 'settings']
+  },
   { target: 'shared', query: '?seed=1', suites: ['ws', 'playbook', 'daily'] },
   { target: 'viewonly', query: '?seed=1&ro=1&admin=0', suites: ['ro'] },
   { target: 'connected', query: '?seed=1&mcp=1&maxtools=12', suites: ['agentsx'] },
   { target: 'connected', query: '?seed=1&mcp=1', suites: ['toolcap'] },
-  { target: 'public', suites: ['public'] },
+  { target: 'public', suites: ['public'] }
 ];
 
 for (const { target, query, suites } of PLAN) {
@@ -68,14 +85,21 @@ for (const { target, query, suites } of PLAN) {
 
 // switched on, the daily review runs by itself on the first visit of the day, quietly, and not again on a reload
 test('daily review runs once a day', async ({ page }) => {
-  await page.addInitScript(() => { try { localStorage.setItem('prism.dailyOn.ws', '1'); } catch (e) {} });
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('prism.dailyOn.ws', '1');
+    } catch (e) {}
+  });
   await open(page, 'shared', '?seed=1');
   await page.waitForFunction(() => window.__prompts.length > 0, null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   const first = await page.evaluate(() => ({
-    prompts: window.__prompts.length, daily: /daily review for/.test(String(window.__prompts[0])),
-    drawerOpen: document.getElementById('drawer').classList.contains('open'), toast: document.getElementById('toast').textContent,
-    strip: document.getElementById('dailyStrip').innerText }));
+    prompts: window.__prompts.length,
+    daily: /daily review for/.test(String(window.__prompts[0])),
+    drawerOpen: document.getElementById('drawer').classList.contains('open'),
+    toast: document.getElementById('toast').textContent,
+    strip: document.getElementById('dailyStrip').innerText
+  }));
   expect(first.prompts).toBe(1);
   expect(first.daily).toBe(true);
   expect(first.drawerOpen).toBe(false);
@@ -84,18 +108,25 @@ test('daily review runs once a day', async ({ page }) => {
   await page.reload();
   await page.waitForFunction(() => document.querySelectorAll('.kpi').length === 5);
   await page.waitForTimeout(4500);
-  const again = await page.evaluate(() => ({ prompts: window.__prompts.length, strip: document.getElementById('dailyStrip').innerText }));
+  const again = await page.evaluate(() => ({
+    prompts: window.__prompts.length,
+    strip: document.getElementById('dailyStrip').innerText
+  }));
   expect(again.prompts).toBe(0);
   expect(again.strip).toMatch(/Ran earlier today/);
 });
 
 // meridianinterface.com stamps a fixed 46px bar on its hosted demos and sets --meridian-bar.
 test('layout sits below the website bar', async ({ page }) => {
-  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
-    const s = document.createElement('style');
-    s.textContent = ':root{--meridian-bar:46px}body{padding-top:var(--meridian-bar)!important}#bar{position:fixed;top:0;left:0;right:0;height:46px;z-index:2147483000;background:#0f172a}';
-    document.head.append(s); document.body.insertAdjacentHTML('afterbegin', '<div id="bar"></div>');
-  }));
+  await page.addInitScript(() =>
+    addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('style');
+      s.textContent =
+        ':root{--meridian-bar:46px}body{padding-top:var(--meridian-bar)!important}#bar{position:fixed;top:0;left:0;right:0;height:46px;z-index:2147483000;background:#0f172a}';
+      document.head.append(s);
+      document.body.insertAdjacentHTML('afterbegin', '<div id="bar"></div>');
+    })
+  );
   await open(page, 'public');
   const top = sel => page.evaluate(s => document.querySelector(s).getBoundingClientRect().top, sel);
   expect(await top('.side')).toBe(46);
@@ -112,7 +143,8 @@ test('messages fit on a phone', async ({ page }) => {
   await open(page, 'public');
   await page.waitForTimeout(1200);
   const box = await page.evaluate(() => {
-    const t = document.getElementById('toast').getBoundingClientRect(), a = document.querySelector('#toast .tact').getBoundingClientRect();
+    const t = document.getElementById('toast').getBoundingClientRect(),
+      a = document.querySelector('#toast .tact').getBoundingClientRect();
     return { left: t.left, right: t.right, btnRight: a.right };
   });
   expect(box.left).toBeGreaterThanOrEqual(0);
@@ -122,10 +154,14 @@ test('messages fit on a phone', async ({ page }) => {
 
 test('public build serves its own fonts', async ({ page }) => {
   const outside = [];
-  page.on('request', r => { if (!r.url().startsWith(ORIGIN)) outside.push(r.url()); });
+  page.on('request', r => {
+    if (!r.url().startsWith(ORIGIN)) outside.push(r.url());
+  });
   await open(page, 'public');
-  const loaded = await page.evaluate(async () =>
-    [(await document.fonts.load('16px Geist')).length, (await document.fonts.load('16px "Geist Mono"')).length]);
+  const loaded = await page.evaluate(async () => [
+    (await document.fonts.load('16px Geist')).length,
+    (await document.fonts.load('16px "Geist Mono"')).length
+  ]);
   expect(loaded[0]).toBeGreaterThan(0);
   expect(loaded[1]).toBeGreaterThan(0);
   expect(outside, 'requests to other sites').toEqual([]);

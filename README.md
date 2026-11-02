@@ -34,7 +34,7 @@ An agent CRM for small and mid-sized teams: pipeline, contacts and AI agents in 
 | **Locked-down public build** | `tools/build_public.py` adds a Content-Security-Policy that allows only the page's own scripts (by sha256 hash) and blocks all network calls (`connect-src 'none'`). It also writes matching Vercel security headers. The build stops if the hashes don't match or a stray file appears. |
 | **Store ids, not names** | Records keep user ids. Names are resolved at display time, so a renamed teammate shows correctly everywhere. |
 
-The full design system covers the brief, tokens, type, layout, behaviour rules, the security audit and the version history. It's in [DESIGN.md](DESIGN.md).
+The design system (brief, tokens, type, layout and behaviour rules) is in [DESIGN.md](DESIGN.md). What changed in each version, including the security reviews and their fixes, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Project layout
 
@@ -48,7 +48,9 @@ tests/harness/suites.js     the in-page test suites
 tests/harness/mock-runtime.js  a mock of the claude.ai runtime (shared data, users, agents, downloads)
 assets/brand/               the Meridian mark
 assets/fonts/               Geist and Geist Mono (SIL OFL), served with the public build
-DESIGN.md                   design system and decision log
+DESIGN.md                   design system: how it looks and behaves, and why
+CHANGELOG.md                what changed in each version
+tools/format.mjs            formats the code inside the page and the tests (npm run format)
 ```
 
 ## Running it
@@ -66,6 +68,7 @@ The shared workspace, real agents and connectors need claude.ai. The public buil
 ```bash
 npm install
 npm test
+npm run format:check
 ```
 
 The suite runs 22 functional tests (198 checks) and 21 accessibility scans in Playwright, using the installed Google Chrome. They cover:
@@ -113,6 +116,10 @@ The build needs Python 3 and, for the icons and preview image, Google Chrome and
 
 - Split the source into modules with a small esbuild step that still outputs the single artifact file.
 - A standalone back end (Supabase with Postgres, auth and row-level security) so the full version runs outside claude.ai.
+
+## License
+
+The code is under the [MIT License](LICENSE). The Geist fonts in `assets/fonts/` are under the SIL Open Font License (`assets/fonts/OFL.txt`). The Meridian Interface name and mark are not covered by either license.
 
 ---
 

@@ -12,6 +12,6 @@ export default defineConfig({
     channel: 'chrome',
     headless: true,
     viewport: { width: 1440, height: 900 },
-    trace: 'retain-on-failure',
-  },
+    trace: 'retain-on-failure'
+  }
 });

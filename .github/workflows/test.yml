@@ -19,6 +19,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run format:check
       # GitHub's Ubuntu runners ship Google Chrome, which the config uses (channel: 'chrome').
       - run: npx playwright test
       - uses: actions/upload-artifact@v7

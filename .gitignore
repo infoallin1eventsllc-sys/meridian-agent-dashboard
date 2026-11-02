@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 # local preview config; points at a temporary folder on this machine
 .claude/
+# drafts for the owner to edit before they go public
+*.draft.md
