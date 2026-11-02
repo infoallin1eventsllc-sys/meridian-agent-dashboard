@@ -226,6 +226,27 @@ The website's notes (`public/demos/README.txt`, `VERCEL-CONFIG.md`) explain the 
 - Fixed: on phones, messages (toasts) squeezed into half the screen width and cut off their button, for example "About this demo". The toast now sizes to its content, up to the screen width less 32px.
 - The build's `SITE_URL` is the website path, so link previews and the canonical address point there.
 
+## Agents reach email, calendar and more of the record (Version 32)
+
+Closes gaps 2 and 3 from the agent review: the agents could think about the pipeline but barely act on it.
+
+- **Record fields:** each record now has an expected close date and up to 20 tasks (`{id, text, due, done}`), both re-validated on read (`closeOk`, `cleanTasks`). Value and expected close are editable in the record drawer. Tasks are added, ticked and removed straight from the drawer, with no Save. "Set a reminder" on sample data now prefills a real task due in two days. Tasks due today or overdue lead the notifications bell, with a Done button. Backups carry both fields.
+- **New read tools** (only when the person's Gmail and Google Calendar connectors are on): `search_email`, `read_email_thread` (plain text, the latest six messages, about 6,000 characters), `calendar_events` and `find_meeting_times`. Every result is fenced in `<email_data>` with angle brackets neutralised, and the prompt rule names both fences.
+- **New suggestions:** `propose_update` can also set value and expected close, add a dated note and add a task with a due date. `propose_new_record` opens the new-record form prefilled for a person to check and add. `propose_email_draft` saves a draft in the person's Gmail on Apply, never sent. `propose_meeting` creates a Google Calendar event on Apply and invites the attendees. Each card says what Apply will do.
+- **Scoped toolsets:** "Draft a follow-up" gets email search, thread read and the draft suggestion. It reads the last exchange and offers a Gmail draft that replies in the thread. "Brief me" gets read-only email and calendar. "Suggest next step" gets every suggestion for that one record. The command bar gets everything.
+- **Safety** (after an independent security review, which found 2 HIGH and 5 MEDIUM issues in the first draft, all fixed):
+  - Draft and invite recipients are checked against `run.seen`. It holds only the `<address>` part of from/to/cc headers and attendee fields the agent read: never a display name, a message body, or a record's contact or notes (shared text anyone can edit). Any other address gets a red "check the address" line, and Apply needs a second click that names the address.
+  - Gmail drafts and calendar events can only come from a run started in this tab. Email and meeting suggestions are never saved to the workspace, and any found in a saved run are dropped on read. So a forged run can't put an Apply button for someone else's account in front of a teammate. "Run again" is also offered only for runs from this tab, so a saved run's text is never replayed as an instruction.
+  - A run that read email or calendar, or that suggested an email or meeting, is never saved to the shared workspace, and the run drawer says so. When such a run suggests a record change, the card says applying shares that text with the workspace.
+  - Suggestions are added, never silently replaced, so an injected second draft can't take the place of the real one.
+  - Adding a note refuses to go past 5,000 characters instead of cutting the oldest text. Each card's Apply runs once even if clicked twice.
+  - The overlay of task lists still being written expires after 8 seconds, so it can't hide a teammate's change for long.
+  - Calendar invitations carry only the title, time and place, with no CRM text.
+  - Dates must be real calendar dates, and task ids are de-duplicated.
+  - Each run uses at most the runtime's tool limit; the least essential tools drop first.
+  - Links shown after Apply are checked against https Gmail and Calendar prefixes. Meetings are limited to 8 hours and the next 6 months.
+- **Tests:** a mock Gmail and Calendar whose email tries to close the fence and redirect mail to an outside address. The new `connected` suite checks the fence held, the outside address is flagged, each Apply calls the right connector with the right arguments, nothing is sent, the run isn't saved, and tasks work from the drawer and the bell. A `tasks` suite covers value, expected close and tasks on sample data. A `toolcap` suite checks the tool limit and that a forged saved run shows only its record change. The suite is now 19 functional tests (184 checks) plus 21 accessibility scans.
+
 ## Polish pass (Version 31)
 
 - The source file is now `agent-dashboard.html`. The remaining "Prism" names in comments and in a console message are gone. The `prism.*` storage keys and the `prism-backup` format stay, so saved settings and old backups keep working.

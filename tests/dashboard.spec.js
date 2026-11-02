@@ -2,6 +2,7 @@
 //   sample   - the artifact on its built-in sample data (no claude.ai runtime)
 //   shared   - the artifact in a shared workspace, using a mock of the claude.ai runtime
 //   viewonly - the same shared workspace for a viewer who can't write
+//   connected - the shared workspace with a mock Gmail and Google Calendar, for the agents' email, calendar and task tools
 //   public   - the portfolio build in public/, with its Content-Security-Policy
 // Pages are served from memory, so nothing is read from disk by the browser and no network is used.
 import { test, expect } from '@playwright/test';
@@ -33,7 +34,7 @@ async function open(page, target, query = '') {
     if (!file.startsWith(path.join(ROOT, 'public')) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
   });
-  if (target === 'shared' || target === 'viewonly') await page.addInitScript(MOCK_RUNTIME);
+  if (['shared', 'viewonly', 'connected'].includes(target)) await page.addInitScript(MOCK_RUNTIME);
   await page.addInitScript(SUITES);
   await page.goto(ORIGIN + '/' + query);
   await page.waitForFunction(() =>
@@ -42,9 +43,11 @@ async function open(page, target, query = '') {
 }
 
 const PLAN = [
-  { target: 'sample', suites: ['boot', 'filters', 'overview', 'pipeline', 'accounts', 'record', 'agents', 'notif', 'settings'] },
+  { target: 'sample', suites: ['boot', 'filters', 'overview', 'pipeline', 'accounts', 'record', 'tasks', 'agents', 'notif', 'settings'] },
   { target: 'shared', query: '?seed=1', suites: ['ws'] },
   { target: 'viewonly', query: '?seed=1&ro=1&admin=0', suites: ['ro'] },
+  { target: 'connected', query: '?seed=1&mcp=1&maxtools=12', suites: ['agentsx'] },
+  { target: 'connected', query: '?seed=1&mcp=1', suites: ['toolcap'] },
   { target: 'public', suites: ['public'] },
 ];
 
