@@ -22,6 +22,30 @@ An agent CRM for small and mid-sized teams: pipeline, contacts and AI agents in 
 - **Team workspace:** shared records, editor and view-only roles, per-client branding (name, colour, logo, currency), backup and restore, and usage analytics.
 - **Built in:** light and dark themes, phone layout, keyboard support, and accessible names and states throughout.
 
+## How I built it
+
+I built this with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding agent, as my pair programmer. Claude wrote most of the code, the tests and the first drafts of these docs. My job was the one a product lead and senior reviewer does: deciding what to build, holding it to a standard, and deciding what shipped.
+
+**What I decided**
+
+- The product: an agent CRM for small and mid-sized businesses, with seven business templates. Its agents suggest and a person approves, instead of acting on their own.
+- The look: a calm "quiet glass" dashboard that keeps the data on solid panels, and my own brand, Meridian Interface.
+- To keep Gmail and Google Calendar on each person's own account, connected by the client rather than by me, and to host the public demo inside my studio's website instead of on a separate domain.
+- What to fix and in what order. I ran review passes (organisation, security, a recruiter's read of this repo and an agent gap analysis) and chose which findings to act on: the seven organisation fixes, both low security items, then the agent gaps (email and calendar, more record actions, a business playbook, a daily review).
+- What went live. Nothing was deployed to my website without my go-ahead.
+
+**How I kept the AI honest**
+
+- Every feature has automated tests. They run on every push (22 Playwright tests, 198 checks, plus 21 accessibility scans), and new agent powers ship with a prompt-injection test.
+- New agent powers got an independent security review by a separate agent before release. It found 2 high and 5 medium issues in the first version of the email and calendar work, and all were fixed before it shipped (see [CHANGELOG.md](CHANGELOG.md), Version 32).
+- I asked for claims to be measured, not assumed. The Lighthouse scores are from the live page, and the copy was changed where the demo had overstated what agents do.
+
+**What I learned**
+
+- Treat everything an agent reads as untrusted data: records, emails, even the business name.
+- "Suggest, then approve" is what makes an agent safe enough for a real business to use.
+- An AI pair programmer is fast, and the review and testing discipline is what makes the result trustworthy.
+
 ## Engineering decisions
 
 | Decision | Why |
