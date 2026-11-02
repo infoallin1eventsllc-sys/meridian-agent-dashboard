@@ -14,10 +14,10 @@ Re-run after any change to the source. Edit the three URLs below first.
 import base64, hashlib, json, os, re, shutil, subprocess, sys, tempfile, urllib.parse
 
 # ---------- edit these before publishing ----------
-SITE_URL = "https://demo.meridianinterface.com/"   # where public/ will be served (used for link previews)
+SITE_URL = "https://meridianinterface.com/demos/agent-dashboard/"   # where public/ will be served (used for link previews)
 CONTACT_URL = "https://meridianinterface.com"       # "Work with Meridian Interface" button
 VIDEO_URL = ""                                      # optional screen recording of the full version (https)
-FRAME_ANCESTORS = ["'self'", "https://meridianinterface.com", "https://www.meridianinterface.com"]  # sites allowed to embed the demo
+FRAME_ANCESTORS = ["'self'"]                        # sites allowed to embed the demo (vercel.json only; the website sets its own headers)
 # ---------------------------------------------------
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

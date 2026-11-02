@@ -63,6 +63,37 @@ for (const { target, query, suites } of PLAN) {
   });
 }
 
+// meridianinterface.com stamps a fixed 46px bar on its hosted demos and sets --meridian-bar.
+test('layout sits below the website bar', async ({ page }) => {
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('style');
+    s.textContent = ':root{--meridian-bar:46px}body{padding-top:var(--meridian-bar)!important}#bar{position:fixed;top:0;left:0;right:0;height:46px;z-index:2147483000;background:#0f172a}';
+    document.head.append(s); document.body.insertAdjacentHTML('afterbegin', '<div id="bar"></div>');
+  }));
+  await open(page, 'public');
+  const top = sel => page.evaluate(s => document.querySelector(s).getBoundingClientRect().top, sel);
+  expect(await top('.side')).toBe(46);
+  await page.evaluate(() => window.scrollTo(0, 600));
+  expect(await top('.top')).toBe(46);
+  await page.click('#avatar');
+  await page.waitForTimeout(400);
+  expect(await top('.drawer')).toBe(46);
+  await page.click('#closeDrawer');
+});
+
+test('messages fit on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page, 'public');
+  await page.waitForTimeout(1200);
+  const box = await page.evaluate(() => {
+    const t = document.getElementById('toast').getBoundingClientRect(), a = document.querySelector('#toast .tact').getBoundingClientRect();
+    return { left: t.left, right: t.right, btnRight: a.right };
+  });
+  expect(box.left).toBeGreaterThanOrEqual(0);
+  expect(box.right).toBeLessThanOrEqual(320);
+  expect(box.btnRight).toBeLessThanOrEqual(box.right);
+});
+
 test('public build is up to date with the source', () => {
   const built = read('public/index.html');
   const scripts = [...SOURCE.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);

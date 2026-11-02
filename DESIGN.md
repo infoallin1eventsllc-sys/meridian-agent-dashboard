@@ -210,11 +210,19 @@ Colour marks data only. Layout, glass, surfaces, type and the brand accent are u
 
 ## Deploying the public demo
 
-1. Confirm `SITE_URL`, `CONTACT_URL` and `VIDEO_URL` at the top of `tools/build_public.py`, then run `python3 tools/build_public.py`. The build stops if the CSP hashes don't match or a stray file is in `public/`.
-2. Deploy only the `public` folder, so it is the deployment root and Vercel applies `public/vercel.json`. Run from the project folder: `npx vercel deploy public --prod`. The first run asks you to sign in and name the project.
-3. In Vercel, open the project's Settings → Domains, add the demo address (for example demo.meridianinterface.com), and create the DNS record Vercel shows at your domain provider.
-4. Check the headers on the live site: `curl -sI https://demo.meridianinterface.com/ | grep -i -E 'content-security|x-frame|strict-transport'`.
-5. Never deploy the project root: it would publish DESIGN.md, the build script and `.claude/`.
+The demo lives on the Meridian Interface website at https://meridianinterface.com/demos/agent-dashboard/, beside the studio's other demos. It isn't deployed on its own.
+
+1. Run `python3 tools/build_public.py`, then `npm test`. The build stops if the CSP hashes don't match or a stray file is in `public/`.
+2. Copy `index.html`, `favicon.png`, `apple-touch-icon.png` and `og-image.png` from `public/` into the website repo's `public/demos/agent-dashboard/`. Leave out `vercel.json`: the website's own `vercel.json` sets this path's headers.
+3. In the website repo, run `node tools/brand-demos.mjs` to stamp the Meridian bar, then commit and push. Vercel deploys on push.
+
+The website's notes (`public/demos/README.txt`, `VERCEL-CONFIG.md`) explain the header split. The site-wide policy would block this page's inline scripts, so the path has its own header. That header leaves scripts to the page's hash-based `<meta>` policy, which changes on every build.
+
+## Hosted on meridianinterface.com (Version 30)
+
+- The website stamps a fixed 46px bar, "Built by Meridian Interface", on every hosted demo and sets `--meridian-bar`. The sidebar, top bar, record drawer and phone navigation are offset by `var(--meridian-bar, 0px)`, so they sit below it. On claude.ai the variable is unset and nothing moves.
+- Fixed: on phones, messages (toasts) squeezed into half the screen width and cut off their button, for example "About this demo". The toast now sizes to its content, up to the screen width less 32px.
+- The build's `SITE_URL` is the website path, so link previews and the canonical address point there.
 
 ## Diagnostic (Version 27)
 

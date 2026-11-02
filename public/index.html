@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-v91QDHYzzDnNMsQTKcaX9otnAlzJ/mjl+xBB5fKxXh8=' 'sha256-aU3IHTjaKp4M/K84duTzSrPDOMf5tafmkgmOw0fGhgo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Q5yhpeq7o99F528DeL46B6m8MTL1Mm/1YpT400I7bac=' 'sha256-aU3IHTjaKp4M/K84duTzSrPDOMf5tafmkgmOw0fGhgo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Meridian Agent Dashboard · Interactive demo</title>
 <meta name="description" content="An agent CRM by Meridian Interface: pipeline, contacts and AI agents in a quiet-glass dashboard. Interactive demo with sample data.">
-<link rel="canonical" href="https://demo.meridianinterface.com/">
+<link rel="canonical" href="https://meridianinterface.com/demos/agent-dashboard/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
@@ -16,19 +16,19 @@
 <meta property="og:site_name" content="Meridian Interface">
 <meta property="og:title" content="Meridian Agent Dashboard · Interactive demo">
 <meta property="og:description" content="An agent CRM by Meridian Interface: pipeline, contacts and AI agents in a quiet-glass dashboard. Interactive demo with sample data.">
-<meta property="og:url" content="https://demo.meridianinterface.com/">
-<meta property="og:image" content="https://demo.meridianinterface.com/og-image.png">
+<meta property="og:url" content="https://meridianinterface.com/demos/agent-dashboard/">
+<meta property="og:image" content="https://meridianinterface.com/demos/agent-dashboard/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Meridian Agent Dashboard overview: KPIs, revenue chart and agent activity">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Meridian Agent Dashboard · Interactive demo">
 <meta name="twitter:description" content="An agent CRM by Meridian Interface: pipeline, contacts and AI agents in a quiet-glass dashboard. Interactive demo with sample data.">
-<meta name="twitter:image" content="https://demo.meridianinterface.com/og-image.png">
+<meta name="twitter:image" content="https://meridianinterface.com/demos/agent-dashboard/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<script>window.MERIDIAN_DEMO={"contact": "https://meridianinterface.com", "video": "", "site": "https://demo.meridianinterface.com/"};</script>
+<script>window.MERIDIAN_DEMO={"contact": "https://meridianinterface.com", "video": "", "site": "https://meridianinterface.com/demos/agent-dashboard/"};</script>
 </head>
 <body>
 <noscript><p style="font:15px/1.5 system-ui,sans-serif;margin:48px auto;max-width:36em;padding:0 16px">This interactive demo of the Meridian Interface Agent Dashboard needs JavaScript. Turn it on and reload the page.</p></noscript>
@@ -110,7 +110,7 @@ svg{flex:none}
 
 /* shell */
 .shell{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1560px;margin:0 auto;min-height:100vh}
-.side{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;gap:24px;margin-left:-16px;padding:24px 16px;border-right:1px solid var(--line);z-index:5}
+.side{position:sticky;top:var(--meridian-bar,0px);align-self:start;height:calc(100vh - var(--meridian-bar,0px));display:flex;flex-direction:column;gap:24px;margin-left:-16px;padding:24px 16px;border-right:1px solid var(--line);z-index:5}
 .brand{display:flex;align-items:center;gap:8px;padding-left:8px;min-height:24px}
 .logo{width:22px;height:auto;flex:none;object-fit:contain}
 .wordmark{display:flex;flex-direction:column;min-width:0;line-height:1.2}.wordmark b{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}.wordmark small{font-size:11px;color:var(--muted);white-space:nowrap}
@@ -162,7 +162,7 @@ svg{flex:none}
 /* main + sticky glass top bar */
 main{min-width:0;padding-block:0 48px;padding-left:32px}
 main.fading{opacity:0;transition:opacity .15s}
-.top{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,380px) auto auto;grid-template-areas:"title cmd range tools";align-items:center;gap:12px;margin:0 -16px 12px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.top{position:sticky;top:var(--meridian-bar,0px);z-index:10;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,380px) auto auto;grid-template-areas:"title cmd range tools";align-items:center;gap:12px;margin:0 -16px 12px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 .ttl{grid-area:title;display:flex;align-items:center;gap:12px;min-width:0}
 .top h1{font-size:20px;line-height:28px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menubtn{grid-area:menu;display:none;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:var(--field);font-weight:500;font-size:13px;color:var(--fg)}
@@ -420,7 +420,7 @@ kbd{font-family:var(--mono);font-size:11px;line-height:18px;color:var(--muted);b
 .scrim{position:fixed;inset:0;z-index:20;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.open{opacity:1;pointer-events:auto}
 #navScrim{z-index:25}
-.dwrap{position:fixed;inset:0;z-index:21;overflow:hidden;pointer-events:none}
+.dwrap{position:fixed;inset:var(--meridian-bar,0px) 0 0 0;z-index:21;overflow:hidden;pointer-events:none}
 .drawer{position:absolute;top:0;right:0;bottom:0;pointer-events:auto;visibility:hidden;transition:transform .24s var(--ease),visibility 0s linear .24s;width:min(480px,100%);border-left:1px solid var(--line-2);box-shadow:var(--pop-shadow);transform:translateX(102%);overflow:auto;padding-block:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-left:24px;padding-right:max(24px,env(safe-area-inset-right,0px))}
 .drawer.open{transform:none;visibility:visible;transition:transform .24s var(--ease),visibility 0s}
 .drawer .close{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px))}
@@ -476,7 +476,7 @@ kbd{font-family:var(--mono);font-size:11px;line-height:18px;color:var(--muted);b
 .ni .nage{color:var(--muted);font-size:11px;white-space:nowrap}
 .pop .empty{margin:4px}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);z-index:30;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;min-height:40px;border-radius:var(--r-ctl);font-weight:500;font-size:13px;opacity:0;transition:opacity .2s,transform .2s var(--ease);pointer-events:none;max-width:min(560px,calc(100vw - 32px));background:var(--toast-bg);color:var(--toast-fg);box-shadow:0 8px 24px -8px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);z-index:30;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;min-height:40px;border-radius:var(--r-ctl);font-weight:500;font-size:13px;opacity:0;transition:opacity .2s,transform .2s var(--ease);pointer-events:none;width:max-content;max-width:min(560px,calc(100vw - 32px));background:var(--toast-bg);color:var(--toast-fg);box-shadow:0 8px 24px -8px rgba(0,0,0,.3)}
 .toast:not(:has(.tact)){padding-right:16px}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast .tact{flex:none;min-height:32px;padding:0 10px;border:1px solid currentColor;border-radius:var(--r-sm);background:transparent;color:inherit;font-weight:600;font-size:12px}
@@ -498,7 +498,7 @@ kbd{font-family:var(--mono);font-size:11px;line-height:18px;color:var(--muted);b
 @media (max-width:980px){
   /* navigation moves into a drawer opened by "Menu" */
   .shell{grid-template-columns:minmax(0,1fr)}
-  .side{position:fixed;z-index:26;top:0;left:0;bottom:0;height:auto;align-self:stretch;width:min(300px,86vw);margin:0;align-items:stretch;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line-2);box-shadow:var(--pop-shadow);background:var(--chrome-strong);transform:translateX(-104%);visibility:hidden;transition:transform .24s var(--ease),visibility 0s linear .24s;overflow:auto}
+  .side{position:fixed;z-index:26;top:var(--meridian-bar,0px);left:0;bottom:0;height:auto;align-self:stretch;width:min(300px,86vw);margin:0;align-items:stretch;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line-2);box-shadow:var(--pop-shadow);background:var(--chrome-strong);transform:translateX(-104%);visibility:hidden;transition:transform .24s var(--ease),visibility 0s linear .24s;overflow:auto}
   .side.open{transform:none;visibility:visible;transition:transform .24s var(--ease),visibility 0s}
   .brand{padding-left:8px;justify-content:flex-start}
   .brand-logo{max-width:160px}

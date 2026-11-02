@@ -6,7 +6,7 @@ An agent CRM for small and mid-sized teams: pipeline, contacts and AI agents in 
 
 ![The Overview: KPIs, revenue chart, stage bars and agent activity](public/og-image.png)
 
-**Live demo:** https://demo.meridianinterface.com (sample data, no sign-in)
+**Live demo:** https://meridianinterface.com/demos/agent-dashboard/ (sample data, no sign-in)
 
 ## What it does
 
@@ -62,23 +62,28 @@ npm install
 npm test
 ```
 
-The suite runs 147 checks in 13 Playwright tests, using the installed Google Chrome. They cover four targets:
+The suite runs 15 Playwright tests, about 150 checks, using the installed Google Chrome. They cover:
 
 - **Sample data:** boot, every filter and the URL state (including a hostile URL hash), the Overview chart and tables, drag and drop, create with validation, sorting, the record drawer, agents, notifications and all seven templates.
 - **Shared workspace:** create, move, edit, lose and delete with confirm, backup, usage, an agent run with Apply, and CSV import with undo. It runs against a mock runtime whose seed data includes an XSS payload and a prompt-injection note.
 - **View-only:** no create or import buttons, a read-only record, refused drag and drop with nothing written, and locked settings.
 - **Public build:** the About panel, file download, the security policy and link-preview tags. A further check confirms `public/` was rebuilt after the last source change.
+- **Hosting:** the sidebar, top bar and drawer sit below the website's 46px demo bar, and messages fit on a 320px phone.
 
 Pages are served from memory, and fonts are stubbed, so the tests need no network and no server. GitHub Actions runs them on every push and pull request.
 
 ## Building and deploying
 
+The demo is hosted on the Meridian Interface website at `/demos/agent-dashboard/`. The website repo serves it, adds the studio's demo bar and sets its headers.
+
 ```bash
 npm run build
-npx vercel deploy public --prod
+npm test
 ```
 
-Edit `SITE_URL`, `CONTACT_URL` and `VIDEO_URL` at the top of `tools/build_public.py` first. The build needs Python 3 and, for the icons and preview image, Google Chrome and macOS `sips`. Deploy only `public/`. The project root holds design notes and tooling that shouldn't be published. Step-by-step notes are in [DESIGN.md → Deploying the public demo](DESIGN.md#deploying-the-public-demo).
+Then copy `public/index.html`, `favicon.png`, `apple-touch-icon.png` and `og-image.png` into the website's `public/demos/agent-dashboard/`, run `node tools/brand-demos.mjs` there, and push. The website's `public/demos/README.txt` and `VERCEL-CONFIG.md` have the details.
+
+The build needs Python 3 and, for the icons and preview image, Google Chrome and macOS `sips`. `SITE_URL`, `CONTACT_URL` and `VIDEO_URL` are at the top of `tools/build_public.py`. The `vercel.json` it writes is only for hosting `public/` on its own; the website ignores it.
 
 ## What's next
 
