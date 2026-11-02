@@ -229,12 +229,12 @@ The website's notes (`public/demos/README.txt`, `VERCEL-CONFIG.md`) explain the 
 ## Polish pass (Version 31)
 
 - The source file is now `agent-dashboard.html`. The remaining "Prism" names in comments and in a console message are gone. The `prism.*` storage keys and the `prism-backup` format stay, so saved settings and old backups keep working.
-- The public build serves Geist and Geist Mono from `fonts/` (copies in `assets/fonts/`, with the SIL Open Font License) instead of Google Fonts, and preloads the two Latin files. The policy is now `font-src 'self'` with no Google origins, so the page makes no third-party requests. On Lighthouse's throttled mobile profile, first paint went from 2.2 s to 1.4 s and Performance from 95 to 100. The claude.ai artifact still loads the fonts from Google.
+- The public build serves Geist and Geist Mono from `fonts/` (copies in `assets/fonts/`, with the SIL Open Font License) instead of Google Fonts, and preloads the two Latin files. The policy is now `font-src 'self'` with no Google origins, so the page makes no third-party requests. On the live page, with Lighthouse's throttled mobile profile, first paint went from 2.2 s to 1.6 s and Performance from 95 to 97. A local server scores 100; the difference is network distance. The claude.ai artifact still loads the fonts from Google.
 - An axe-core audit (WCAG 2.2 A and AA) of every screen and drawer in both themes found three issues, now fixed:
   - The KPI cards had a screen-reader label that didn't contain their visible text (WCAG 2.5.3), so a voice-control user saying "click Open pipeline" could miss them. The name now comes from the card's own text plus visually hidden detail: the exact value, the change in words and where it opens. The arrow glyph is hidden from screen readers.
   - The notification "Mark done" buttons had the same problem. They now read "Mark done: <record>".
   - The activity feed scrolls but couldn't be reached by keyboard. It now takes focus and has a label.
-- Lighthouse 13.6 on the demo build: Performance 100, Accessibility 100, Best practices 100 and SEO 92, on mobile and desktop. The SEO miss is the `robots.txt` check: Lighthouse fetches it from inside the page, which `connect-src 'none'` blocks.
+- Lighthouse 13.6 on the live demo: Performance 97 on mobile and 100 on desktop, with Accessibility 100, Best practices 100 and SEO 92 on both. The SEO miss is the `robots.txt` check: Lighthouse fetches it from inside the page, which `connect-src 'none'` blocks.
 
 ## Diagnostic (Version 27)
 

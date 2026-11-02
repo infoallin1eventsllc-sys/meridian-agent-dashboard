@@ -77,14 +77,14 @@ Pages are served from memory, and fonts are stubbed, so the tests need no networ
 
 ## Scores
 
-[Lighthouse](https://developer.chrome.com/docs/lighthouse) 13.6 on the demo build:
+[Lighthouse](https://developer.chrome.com/docs/lighthouse) 13.6 on the live demo (2 November 2026):
 
 | | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
-| Mobile | 100 | 100 | 100 | 92* |
+| Mobile | 97 | 100 | 100 | 92* |
 | Desktop | 100 | 100 | 100 | 92* |
 
-First paint is 1.4 s on Lighthouse's throttled mobile profile and 0.3 s on desktop. There are no requests to other sites.
+First paint is 1.6 s on Lighthouse's throttled mobile profile, down from 2.2 s before the fonts were self-hosted, and 0.5 s on desktop. There are no requests to other sites.
 
 \*The one SEO miss is Lighthouse's `robots.txt` check. Lighthouse fetches the file from inside the page, and the demo's policy blocks every request the page makes (`connect-src 'none'`). Search engines fetch `robots.txt` directly, so they aren't affected.
 
