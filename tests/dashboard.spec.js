@@ -1,0 +1,71 @@
+// Runs the in-page suites in tests/harness/suites.js against four targets:
+//   sample   - the artifact on its built-in sample data (no claude.ai runtime)
+//   shared   - the artifact in a shared workspace, using a mock of the claude.ai runtime
+//   viewonly - the same shared workspace for a viewer who can't write
+//   public   - the portfolio build in public/, with its Content-Security-Policy
+// Pages are served from memory, so nothing is read from disk by the browser and no network is used.
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const SOURCE = read('prism-command-center.html');
+const SUITES = read('tests/harness/suites.js');
+const MOCK_RUNTIME = read('tests/harness/mock-runtime.js');
+const ORIGIN = 'http://dashboard.test';
+
+// The page skeleton claude.ai wraps around an artifact's source.
+const artifactPage = () =>
+  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' +
+  SOURCE + '</body></html>';
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
+
+async function open(page, target, query = '') {
+  await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.gstatic.com/**', r => r.abort());
+  await page.route(ORIGIN + '/**', route => {
+    const p = new URL(route.request().url()).pathname;
+    if (target !== 'public') return route.fulfill({ contentType: TYPES['.html'], body: artifactPage() });
+    const file = path.join(ROOT, 'public', p === '/' ? 'index.html' : path.normalize(p).replace(/^[/\\]+/, ''));
+    if (!file.startsWith(path.join(ROOT, 'public')) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+    route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+  });
+  if (target === 'shared' || target === 'viewonly') await page.addInitScript(MOCK_RUNTIME);
+  await page.addInitScript(SUITES);
+  await page.goto(ORIGIN + '/' + query);
+  await page.waitForFunction(() =>
+    document.querySelectorAll('.kpi').length === 5 && !document.getElementById('main').classList.contains('loading'));
+  await page.waitForTimeout(400);
+}
+
+const PLAN = [
+  { target: 'sample', suites: ['boot', 'filters', 'overview', 'pipeline', 'accounts', 'record', 'agents', 'notif', 'settings'] },
+  { target: 'shared', query: '?seed=1', suites: ['ws'] },
+  { target: 'viewonly', query: '?seed=1&ro=1&admin=0', suites: ['ro'] },
+  { target: 'public', suites: ['public'] },
+];
+
+for (const { target, query, suites } of PLAN) {
+  test.describe(target, () => {
+    for (const suite of suites) {
+      test(suite, async ({ page }) => {
+        await open(page, target, query);
+        const r = await page.evaluate(name => window.__D.run(name), suite);
+        test.info().annotations.push({ type: 'checks passed', description: String(r.passed) });
+        expect(r.failed, 'failed checks').toEqual([]);
+        expect(r.errors, 'page errors').toEqual([]);
+        expect(r.passed).toBeGreaterThan(0);
+      });
+    }
+  });
+}
+
+test('public build is up to date with the source', () => {
+  const built = read('public/index.html');
+  const scripts = [...SOURCE.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const s of scripts) expect(built.includes(s), 'run npm run build after changing the source').toBe(true);
+});

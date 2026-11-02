@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+playwright-report/
+__pycache__/
+.DS_Store
+# local preview config; points at a temporary folder on this machine
+.claude/
