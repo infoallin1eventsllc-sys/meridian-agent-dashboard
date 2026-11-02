@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build the public portfolio demo of Meridian Interface · Agent Dashboard.
 
-Reads prism-command-center.html (the claude.ai artifact source) and writes public/:
+Reads agent-dashboard.html (the claude.ai artifact source) and writes public/:
   index.html             standalone page: doctype, charset, viewport, link previews, CSP, demo config
   favicon.png            32 px Meridian mark
   apple-touch-icon.png   180 px Meridian mark on the light surface
   og-image.png           1200 x 630 link-preview image (rendered with headless Chrome)
   vercel.json            security headers for Vercel hosting (ignored by other hosts)
+  fonts/                 Geist and Geist Mono, served with the page instead of from Google
 
 Run from the project folder:  python3 tools/build_public.py
 Re-run after any change to the source. Edit the three URLs below first.
@@ -21,9 +22,10 @@ FRAME_ANCESTORS = ["'self'"]                        # sites allowed to embed the
 # ---------------------------------------------------
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "prism-command-center.html")
+SRC = os.path.join(ROOT, "agent-dashboard.html")
 OUT = os.path.join(ROOT, "public")
 MARK = os.path.join(ROOT, "assets", "brand", "meridian-mark.png")   # the transparent Meridian Interface mark
+FONTS = os.path.join(ROOT, "assets", "fonts")                       # fonts.css, the woff2 files and OFL.txt
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 TITLE = "Meridian Agent Dashboard · Interactive demo"
@@ -47,17 +49,19 @@ def main():
     # the artifact's own title and viewer-only meta are replaced by a real <head>
     body = re.sub(r"^\s*<title>.*?</title>\s*", "", src, count=1, flags=re.S)
     body = re.sub(r'<meta name="claude:viewport-fit-sides"[^>]*>\s*', "", body, count=1)
-    fonts = re.findall(r'<link rel="(?:preconnect|stylesheet)"[^>]*>', body)
-    for f in fonts:
+    # the artifact loads its fonts from Google; the public page serves its own copies, so the first
+    # paint doesn't wait on another site and the page makes no third-party requests at all
+    for f in re.findall(r'<link rel="(?:preconnect|stylesheet)"[^>]*>', body):
         body = body.replace(f, "", 1)
+    font_css = open(os.path.join(FONTS, "fonts.css"), encoding="utf-8").read()
 
     config = "window.MERIDIAN_DEMO=" + json.dumps({"contact": CONTACT_URL, "video": VIDEO_URL, "site": site}) + ";"
     scripts = [config] + re.findall(r"<script>(.*?)</script>", body, re.S)
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() + "'" for s in scripts)
     csp = ("default-src 'self'; "
            f"script-src {hashes}; "
-           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-           "font-src https://fonts.gstatic.com; "
+           "style-src 'self' 'unsafe-inline'; "
+           "font-src 'self'; "
            "img-src 'self' data: blob:; "
            "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
@@ -89,13 +93,17 @@ def main():
 <meta name="twitter:title" content="{esc(TITLE)}">
 <meta name="twitter:description" content="{esc(DESC)}">
 <meta name="twitter:image" content="{esc(site)}og-image.png">
-{chr(10).join(fonts)}
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>{font_css}</style>
 <script>{config}</script>
 </head>
 <body>
 <noscript><p style="font:15px/1.5 system-ui,sans-serif;margin:48px auto;max-width:36em;padding:0 16px">This interactive demo of the Meridian Interface Agent Dashboard needs JavaScript. Turn it on and reload the page.</p></noscript>
 """
     os.makedirs(OUT, exist_ok=True)
+    shutil.rmtree(os.path.join(OUT, "fonts"), ignore_errors=True)
+    shutil.copytree(FONTS, os.path.join(OUT, "fonts"), ignore=shutil.ignore_patterns("fonts.css"))
     page = head + body.strip() + "\n</body>\n</html>\n"
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page)
 
@@ -115,6 +123,7 @@ def main():
     mark_b64 = base64.b64encode(open(MARK, "rb").read()).decode()
     if os.path.exists(CHROME):
         with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(os.path.join(OUT, "fonts"), os.path.join(tmp, "fonts"))
             icon = os.path.join(tmp, "icon.html")
             open(icon, "w").write(f'<!doctype html><html><body style="margin:0;width:180px;height:180px;background:#f4f5f7;display:grid;place-items:center"><img src="data:image/png;base64,{mark_b64}" style="width:118px"></body></html>')
             shot(icon, os.path.join(OUT, "apple-touch-icon.png"), 180, 180, tmp)
@@ -131,7 +140,7 @@ def main():
     want = {"'sha256-" + base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode() + "'" for x in found}
     if want != set(hashes.split()):
         sys.exit("CSP hashes do not match the inline scripts: build stopped")
-    stray = [f for f in os.listdir(OUT) if f not in {"index.html", "favicon.png", "apple-touch-icon.png", "og-image.png", "vercel.json"}]
+    stray = [f for f in os.listdir(OUT) if f not in {"index.html", "favicon.png", "apple-touch-icon.png", "og-image.png", "vercel.json", "fonts"}]
     if stray:
         sys.exit("Unexpected files in public/: " + ", ".join(stray))
     print("Built", OUT)

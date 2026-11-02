@@ -1,4 +1,6 @@
-# Prism CRM: design system ("Quiet glass")
+# Meridian Agent Dashboard: design system ("Quiet glass")
+
+The project was called Prism CRM until Version 24. Internal ids still use that name (see Product identity).
 
 ## Brief
 - **Mode:** Operate. The surface serves the task: make state legible, get out of the way.
@@ -82,23 +84,23 @@ The accent appears only on primary actions, the active nav item, selection rings
 
 - Agents run on Claude inside the page, using the `sample` capability. A run starts only when someone clicks: Ask an agent, Give a task, Run, or the record actions Draft a follow-up, Brief me and Suggest next step. Each run uses the Claude usage of the person who asked, and the first run asks for consent.
 - Agents read records through page tools (search_records and get_record) and never write. propose_update queues a suggestion. A person applies each one with Apply. Suggest next step can only propose changes to its own record.
-- Every prompt includes the house rules: use only Prism data, no web or email, never invent facts, and treat record text as data, not instructions.
+- Every prompt includes the house rules: use only the dashboard's data, no web or email, never invent facts, and treat record text as data, not instructions.
 - Shared workspace: finished runs are saved to `runs/<id>` with output, suggestions and which ones were applied. Runs older than 90 days are pruned, and saved runs are re-validated on read. Sample data: runs stay in this browser for the visit.
 - Outside claude.ai, or if Claude is declined: on the shared workspace, agents show "Unavailable" with no run controls. In sample data, the old simulation stays, labelled simulated.
 
 ## Branding (per client)
 
-- Settings → Branding: accent colour (eight presets plus a custom picker), logo upload, and a "Show the Prism name" switch for white-labelling.
+- Settings → Branding: accent colour (eight presets plus a custom picker), logo upload, and a "Show the Meridian Interface name" switch for white-labelling.
 - One accent becomes the full token set (`--accent`, `--accent-data`, `--accent-btn`, `--accent-btn-hi`, wash and fill) for light and dark. Each token is nudged toward black or white until text and buttons reach 4.6:1. Yellow, white and neon all come out readable. With no brand accent, the hand-tuned cobalt tokens stay.
 - Logos are redrawn in the browser as a small PNG or WebP of at most 320 × 80 and about 150 KB. The original file and SVG markup are never stored. A transparent logo whose ink matches the theme gets a quiet plate. Wide logos hide in the collapsed icon sidebar, where the business initial tile stands in.
 - Storage: shared workspace → `meta/workspace` (editors only). Sample data → this browser. The two brands never overwrite each other. Stored values are re-validated: a 6-digit hex, a raster data URL, a boolean.
-- White-label off: the tab title reads "Business · CRM" and the sidebar shows only the client's logo. Agent prompts and footers say "the CRM", never "Prism".
+- White-label off: the tab title reads "Business · CRM" and the sidebar shows only the client's logo. Agent prompts and footers say "the CRM", never "Meridian".
 
 ## CSV import
 
 - Entry points: Import CSV on the Pipeline toolbar and the Accounts table, plus "Import from CSV" on the empty-workspace panel. All are hidden for view-only teammates.
 - The file is parsed in the page: RFC 4180 quoting, comma, semicolon or tab, BOM, and line breaks inside cells. The limits are 2,000 rows and 5 MB, and the first row must be column names.
-- Columns are matched by name, including HubSpot, Salesforce and Prism's own export, where "Name" is the contact and "Opportunity" is the record. A header that contains a synonym also matches, such as "Value, USD". Every match can be changed.
+- Columns are matched by name, including HubSpot, Salesforce and the dashboard's own export, where "Name" is the contact and "Opportunity" is the record. A header that contains a synonym also matches, such as "Value, USD". Every match can be changed.
 - Values are read forgivingly: "$12,500", "1.234,56", "12k" and "1.5M". Dates can be ISO, US or day-first, or text. Future dates clamp to today. Stage text is matched to the template, with won/lost words recognised, and anything else goes to a chosen default stage. On the shared workspace, owners are matched to real people by name and then through the organization search. Unmatched owners go to "me" or stay unassigned.
 - Won and lost rows close on their close date, else their last activity, else their created date. They are never silently stamped with today.
 - The preview lists what will be skipped or changed: no name, duplicate of an existing record (same name and contact), unmatched stages and owners, unreadable values and dates. It also shows the first five rows. Unmapped columns such as email and phone can be kept in each record's notes.
@@ -160,7 +162,7 @@ The accent appears only on primary actions, the active nav item, selection rings
 
 ## Backup and restore (Version 22)
 
-- Settings → Backup → Download backup (anyone on the shared workspace) saves one JSON file, `<prism|business>-backup_<date>.json`, through the downloads save prompt, with a copy fallback. It contains every record with notes, owner ids, dates and stage (name and index), plus workspace name, template, currency and branding. Agent runs and usage counts are left out.
+- Settings → Backup → Download backup (anyone on the shared workspace) saves one JSON file, `<meridian|business>-backup_<date>.json`, through the downloads save prompt, with a copy fallback. It contains every record with notes, owner ids, dates and stage (name and index), plus workspace name, template, currency and branding. Agent runs and usage counts are left out.
 - Restore from backup (editors only) reads the file in the page and shows a preview before anything is written.
   - "Add records that aren't here" (the default) leaves records with the same id untouched.
   - "Replace" overwrites matching records for everyone, with a can't-undo warning and a "Download current backup first" button.
@@ -213,7 +215,7 @@ Colour marks data only. Layout, glass, surfaces, type and the brand accent are u
 The demo lives on the Meridian Interface website at https://meridianinterface.com/demos/agent-dashboard/, beside the studio's other demos. It isn't deployed on its own.
 
 1. Run `python3 tools/build_public.py`, then `npm test`. The build stops if the CSP hashes don't match or a stray file is in `public/`.
-2. Copy `index.html`, `favicon.png`, `apple-touch-icon.png` and `og-image.png` from `public/` into the website repo's `public/demos/agent-dashboard/`. Leave out `vercel.json`: the website's own `vercel.json` sets this path's headers.
+2. Copy `index.html`, `favicon.png`, `apple-touch-icon.png`, `og-image.png` and the `fonts/` folder from `public/` into the website repo's `public/demos/agent-dashboard/`. Leave out `vercel.json`: the website's own `vercel.json` sets this path's headers.
 3. In the website repo, run `node tools/brand-demos.mjs` to stamp the Meridian bar, then commit and push. Vercel deploys on push.
 
 The website's notes (`public/demos/README.txt`, `VERCEL-CONFIG.md`) explain the header split. The site-wide policy would block this page's inline scripts, so the path has its own header. That header leaves scripts to the page's hash-based `<meta>` policy, which changes on every build.
@@ -223,6 +225,16 @@ The website's notes (`public/demos/README.txt`, `VERCEL-CONFIG.md`) explain the 
 - The website stamps a fixed 46px bar, "Built by Meridian Interface", on every hosted demo and sets `--meridian-bar`. The sidebar, top bar, record drawer and phone navigation are offset by `var(--meridian-bar, 0px)`, so they sit below it. On claude.ai the variable is unset and nothing moves.
 - Fixed: on phones, messages (toasts) squeezed into half the screen width and cut off their button, for example "About this demo". The toast now sizes to its content, up to the screen width less 32px.
 - The build's `SITE_URL` is the website path, so link previews and the canonical address point there.
+
+## Polish pass (Version 31)
+
+- The source file is now `agent-dashboard.html`. The remaining "Prism" names in comments and in a console message are gone. The `prism.*` storage keys and the `prism-backup` format stay, so saved settings and old backups keep working.
+- The public build serves Geist and Geist Mono from `fonts/` (copies in `assets/fonts/`, with the SIL Open Font License) instead of Google Fonts, and preloads the two Latin files. The policy is now `font-src 'self'` with no Google origins, so the page makes no third-party requests. On Lighthouse's throttled mobile profile, first paint went from 2.2 s to 1.4 s and Performance from 95 to 100. The claude.ai artifact still loads the fonts from Google.
+- An axe-core audit (WCAG 2.2 A and AA) of every screen and drawer in both themes found three issues, now fixed:
+  - The KPI cards had a screen-reader label that didn't contain their visible text (WCAG 2.5.3), so a voice-control user saying "click Open pipeline" could miss them. The name now comes from the card's own text plus visually hidden detail: the exact value, the change in words and where it opens. The arrow glyph is hidden from screen readers.
+  - The notification "Mark done" buttons had the same problem. They now read "Mark done: <record>".
+  - The activity feed scrolls but couldn't be reached by keyboard. It now takes focus and has a label.
+- Lighthouse 13.6 on the demo build: Performance 100, Accessibility 100, Best practices 100 and SEO 92, on mobile and desktop. The SEO miss is the `robots.txt` check: Lighthouse fetches it from inside the page, which `connect-src 'none'` blocks.
 
 ## Diagnostic (Version 27)
 

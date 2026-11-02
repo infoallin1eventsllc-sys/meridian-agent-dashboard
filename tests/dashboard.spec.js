@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SOURCE = read('prism-command-center.html');
+const SOURCE = read('agent-dashboard.html');
 const SUITES = read('tests/harness/suites.js');
 const MOCK_RUNTIME = read('tests/harness/mock-runtime.js');
 const ORIGIN = 'http://dashboard.test';
@@ -21,7 +21,7 @@ const artifactPage = () =>
   '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' +
   SOURCE + '</body></html>';
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 async function open(page, target, query = '') {
   await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
@@ -92,6 +92,17 @@ test('messages fit on a phone', async ({ page }) => {
   expect(box.left).toBeGreaterThanOrEqual(0);
   expect(box.right).toBeLessThanOrEqual(320);
   expect(box.btnRight).toBeLessThanOrEqual(box.right);
+});
+
+test('public build serves its own fonts', async ({ page }) => {
+  const outside = [];
+  page.on('request', r => { if (!r.url().startsWith(ORIGIN)) outside.push(r.url()); });
+  await open(page, 'public');
+  const loaded = await page.evaluate(async () =>
+    [(await document.fonts.load('16px Geist')).length, (await document.fonts.load('16px "Geist Mono"')).length]);
+  expect(loaded[0]).toBeGreaterThan(0);
+  expect(loaded[1]).toBeGreaterThan(0);
+  expect(outside, 'requests to other sites').toEqual([]);
 });
 
 test('public build is up to date with the source', () => {
