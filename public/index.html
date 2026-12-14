@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Q5yhpeq7o99F528DeL46B6m8MTL1Mm/1YpT400I7bac=' 'sha256-bNQqC8IslXcQ/eEfC4DSWmLbgClV2ts8VsjX+OjaeQ4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Q5yhpeq7o99F528DeL46B6m8MTL1Mm/1YpT400I7bac=' 'sha256-QBOuxox6kY+yynOZQYjRmDXflFbO6p68GhHhTtOstYA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Meridian Agent Dashboard · Interactive demo</title>
 <meta name="description" content="An agent CRM by Meridian Interface: pipeline, contacts and AI agents in a quiet-glass dashboard. Interactive demo with sample data.">
@@ -4346,6 +4346,144 @@ kbd {
           rate: 95
         }
       ]
+    },
+    realestate: {
+      label: 'Real estate team',
+      name: 'Harbor Lane Realty',
+      people: 'Clients',
+      dealNoun: 'transactions',
+      seed: 53,
+      winRate: 30,
+      wonBase: 6500000,
+      stages: ['New lead', 'Showing booked', 'Offer out', 'Under contract', 'Closed'],
+      deals: [
+        ['Buyer, 4-bed with a pool', 'Maya Patel', '', 465000, 1, 'Erin', 'hot', 1, 'Confirm Saturday showings'],
+        ['Listing, 3-bed townhome', 'Grant and Lisa Moore', '', 329000, 0, 'Luis', 'warm', 2, 'Send the market analysis'],
+        ['Relocation buyer', 'Daniel Okafor', 'Brightline Energy', 540000, 2, 'Kayla', 'hot', 3, 'Counter by 5 pm'],
+        ['First-time buyer', 'Chloe Nguyen', '', 289000, 1, 'Erin', 'warm', 4, 'Send the lender list'],
+        ['Listing, 5-bed home', 'The Alvarez family', '', 815000, 3, 'Luis', 'warm', 6, 'Order the inspection report'],
+        ['Downsizing sellers', 'Ruth and Al Bennett', '', 410000, 0, 'Kayla', 'cold', 18, 'Check in after the holidays'],
+        ['Investor, two rentals', 'Marcus Reed', '', 620000, 2, 'Erin', 'warm', 5, 'Send rent comps'],
+        ['Buyer, new construction', 'Priya Shah', '', 498000, 1, 'Luis', 'hot', 1, 'Book the model home tour'],
+        ['Lease to buy', 'Tom Gallagher', '', 255000, 0, 'Kayla', 'cold', 22, 'Send a win-back email'],
+        ['Listing, 4-bed', 'Jenna Cole', '', 372000, 4, 'Erin', 'warm', 12, 'Ask for a review']
+      ],
+      agents: [
+        {
+          name: 'Lead Responder',
+          role: 'Answers portal leads, texts and web forms',
+          task: 'Replying to Maya Patel about the pool home',
+          recent: 'Answered 31 leads, 12 booked showings',
+          done: 388,
+          hours: 41,
+          rate: 97
+        },
+        {
+          name: 'Buyer Matchmaker',
+          role: 'Matches new listings to each buyer’s search',
+          task: 'Sending Chloe Nguyen three new 3-bed matches',
+          recent: 'Sent 46 matches, 9 became showings',
+          done: 212,
+          hours: 18,
+          rate: 95
+        },
+        {
+          name: 'Showing Scheduler',
+          role: 'Books showings into open slots',
+          task: 'Lining up Saturday showings for Maya Patel',
+          recent: 'Booked 14 showings this week',
+          done: 96,
+          hours: 15,
+          rate: 96
+        },
+        {
+          name: 'Offer Watch',
+          role: 'Tracks offers and contract deadlines',
+          task: 'Reminding Kayla: the Okafor counter is due at 5 pm',
+          recent: 'Flagged 3 deadlines before they slipped',
+          done: 64,
+          hours: 9,
+          rate: 99
+        },
+        {
+          name: 'Past-client Nurturer',
+          role: 'Keeps in touch with past clients',
+          task: 'Sending the Bennetts a home value update',
+          recent: 'Brought in 4 referrals this month',
+          done: 120,
+          hours: 8,
+          rate: 92
+        }
+      ]
+    },
+    remodel: {
+      label: 'Remodeling & roofing',
+      name: 'Stonegate Builders',
+      people: 'Homeowners',
+      dealNoun: 'projects',
+      seed: 61,
+      winRate: 36,
+      wonBase: 420000,
+      stages: ['New lead', 'Inspection booked', 'Quote sent', 'Signed', 'Completed'],
+      deals: [
+        ['Full roof replacement', 'Kevin Brooks', '', 18400, 2, 'Ray', 'hot', 2, 'Follow up on the quote'],
+        ['Kitchen remodel', 'Sara Lindqvist', '', 46500, 1, 'Nina', 'warm', 3, 'Confirm the walk-through'],
+        ['Storm damage roof', 'Omar Haddad', '', 16900, 0, 'Ray', 'hot', 1, 'Book the inspection'],
+        ['Primary bath remodel', 'Julia Ferrer', '', 28900, 2, 'Nina', 'warm', 6, 'Send the tile options'],
+        ['Gutters and soffits', 'Dave Pruitt', '', 4200, 3, 'Cole', 'warm', 4, 'Schedule the crew'],
+        ['Roof repair, two leaks', 'Linda Tran', '', 1850, 0, 'Cole', 'warm', 2, 'Send availability'],
+        ['Whole-home exterior paint', 'Brian Kessler', '', 12600, 2, 'Ray', 'cold', 15, 'Check in on the quote'],
+        ['Patio cover', 'Angela Ruiz', '', 9800, 1, 'Nina', 'hot', 1, 'Measure on Thursday'],
+        ['Insurance roof claim', 'Hector Molina', 'Pellwyn Insurance', 21300, 3, 'Cole', 'warm', 7, 'Send photos to the adjuster'],
+        ['Garage conversion', 'Faith Okoro', '', 38200, 4, 'Nina', 'warm', 20, 'Ask for a review']
+      ],
+      agents: [
+        {
+          name: 'Lead Responder',
+          role: 'Answers calls, texts and web forms',
+          task: 'Replying to Omar Haddad about hail damage',
+          recent: 'Answered 27 leads, 11 booked inspections',
+          done: 341,
+          hours: 38,
+          rate: 96
+        },
+        {
+          name: 'Inspection Scheduler',
+          role: 'Books inspections into open slots',
+          task: 'Booking Omar Haddad for Thursday morning',
+          recent: 'Booked 13 inspections this week',
+          done: 118,
+          hours: 14,
+          rate: 97
+        },
+        {
+          name: 'Quote Follow-up',
+          role: 'Follows up on quotes that went quiet',
+          task: 'Writing Kevin Brooks a follow-up on his roof quote',
+          recent: 'Turned 5 quiet quotes into signed jobs',
+          done: 87,
+          hours: 12,
+          rate: 93
+        },
+        {
+          name: 'Job Schedule Watch',
+          role: 'Keeps crews, permits and materials on time',
+          task: 'Checking the permit for the Kessler paint job',
+          recent: 'Caught 2 permit delays early',
+          done: 59,
+          hours: 7,
+          rate: 99
+        },
+        {
+          name: 'Review Collector',
+          role: 'Asks for reviews after a finished job',
+          task: 'Requesting a review from Faith Okoro',
+          recent: 'Earned 9 reviews this month',
+          done: 73,
+          hours: 6,
+          rate: 94
+        }
+      ]
     }
   };
 
@@ -5203,6 +5341,30 @@ kbd {
       ],
       won: 'Member',
       lostT: 'Did not join'
+    },
+    realestate: {
+      lam: 1,
+      win: 0.3,
+      cyc: [20, 90],
+      co: 0.15,
+      orgT: ['{org} relocation buyer', '{org} employee relocation'],
+      perT: ['{last} buyer, 3-bed', '{last} listing', '{last} first home', '{last} buyer, new construction', '{last} downsizing sale', '{last} investor purchase'],
+      orgs: ['Brightline Energy', 'Corran Medical', 'Halvern Logistics', 'Pellwyn Insurance'],
+      next: ['Confirm the showing', 'Send the market analysis', 'Send new matches', 'Follow up after the open house', 'Check the pre-approval'],
+      won: 'Closed and funded',
+      lostT: 'Went with another agent'
+    },
+    remodel: {
+      lam: 1,
+      win: 0.36,
+      cyc: [10, 60],
+      co: 0.1,
+      orgT: ['{org} office roof', '{org} storefront repair'],
+      perT: ['{last} roof replacement', '{last} kitchen remodel', '{last} bath remodel', '{last} roof repair', '{last} siding and paint', '{last} patio cover'],
+      orgs: ['Pellwyn Insurance', 'Marlow & Co.', 'Quayside Studio', 'Dunford Labs'],
+      next: ['Book the inspection', 'Send the quote', 'Follow up on the quote', 'Schedule the crew', 'Send material options'],
+      won: 'Job complete',
+      lostT: 'Went with another contractor'
     }
   };
   const fr = x => x - Math.floor(x);

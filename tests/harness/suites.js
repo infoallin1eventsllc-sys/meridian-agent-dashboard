@@ -461,7 +461,7 @@ window.__D = (function () {
     await w(250);
     const labels = Object.fromEntries($$('#tiles [data-k]').map(b => [b.dataset.k, b.firstChild.textContent]));
     const presets = Object.keys(labels);
-    ok('seven templates', presets.length === 7, presets);
+    ok('nine templates', presets.length === 9, presets);
     await closeD();
     for (const p of presets) {
       $('#avatar').click();
